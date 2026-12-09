@@ -1,0 +1,33 @@
+<app-book-form
+  [book]="store.editing()"
+  [saving]="store.saving()"
+  [serverError]="store.saveError()"
+  (save)="save($event)"
+  (cancelEdit)="store.cancelEdit()"
+/>
+
+<section class="books" aria-labelledby="books-heading">
+  <h2 id="books-heading" class="visually-hidden">Books</h2>
+
+  @if (store.deleteError(); as message) {
+    <p class="notice error-message" role="alert">{{ message }}</p>
+  }
+
+  @if (store.loading()) {
+    <p class="status" role="status">Loading books…</p>
+  }
+
+  @if (store.loadError(); as message) {
+    <div class="notice load-error" role="alert">
+      <p class="error-message">{{ message }}</p>
+      <button type="button" (click)="retry()">Retry</button>
+    </div>
+  } @else if (!store.loading() || store.books().length > 0) {
+    <app-book-list
+      [books]="store.books()"
+      [editingId]="store.editingId()"
+      (edit)="store.startEdit($event)"
+      (delete)="confirmDelete($event)"
+    />
+  }
+</section>
