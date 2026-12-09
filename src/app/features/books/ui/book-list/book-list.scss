@@ -38,6 +38,11 @@ tr.editing td {
   font-size: 0.875rem;
 }
 
+.author,
+.isbn {
+  white-space: nowrap;
+}
+
 .isbn {
   font-variant-numeric: tabular-nums;
 }

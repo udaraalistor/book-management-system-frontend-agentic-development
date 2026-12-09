@@ -14,10 +14,15 @@ h2 {
   font-size: 1.25rem;
 }
 
+// Two columns, as in the spec's sketch: Title and Author, then ISBN and Price.
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.5rem;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .field {
