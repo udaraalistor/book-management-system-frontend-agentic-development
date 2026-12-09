@@ -1,0 +1,160 @@
+<app-book-form
+  [book]="store.editing()"
+  [saving]="store.saving()"
+  [serverError]="store.saveError()"
+  (save)="save($event)"
+  (cancelEdit)="cancelEdit()"
+/>
+
+<section class="card books" aria-labelledby="books-heading">
+  <header class="books-header">
+    <h2 id="books-heading" #booksHeading tabindex="-1">Books</h2>
+    @if (store.loaded()) {
+      <span class="badge count" aria-hidden="true">{{ store.books().length }}</span>
+    }
+    <p class="status" role="status">
+      @if (store.loading()) {
+        <span class="spinner" aria-hidden="true"></span>
+        Loading books…
+      }
+    </p>
+  </header>
+
+  @if (store.deleteError(); as message) {
+    <div class="alert notice" role="alert">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" x2="12" y1="8" y2="12" />
+        <line x1="12" x2="12.01" y1="16" y2="16" />
+      </svg>
+      <p>{{ message }}</p>
+    </div>
+  }
+
+  @if (store.loadError(); as message) {
+    <div class="load-error" role="alert">
+      <span class="load-error-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 20h.01" />
+          <path d="M8.5 16.43a5 5 0 0 1 7 0" />
+          <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+          <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+          <path d="M5 13a10 10 0 0 1 5.24-2.76" />
+          <path d="m2 2 20 20" />
+        </svg>
+      </span>
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+          <path d="M8 16H3v5" />
+        </svg>
+        Retry
+      </button>
+    </div>
+  } @else if (store.loaded()) {
+    <app-book-list
+      [books]="store.books()"
+      [editingId]="store.editingId()"
+      (edit)="startEdit($event)"
+      (delete)="confirmDelete($event)"
+    />
+  } @else if (store.loading()) {
+    <div class="skeleton" aria-hidden="true">
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton-row">
+          <span class="skeleton-bar"></span>
+          <span class="skeleton-bar"></span>
+          <span class="skeleton-bar"></span>
+          <span class="skeleton-bar"></span>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<dialog
+  #deleteDialog
+  class="dialog"
+  closedby="any"
+  aria-labelledby="delete-dialog-title"
+  aria-describedby="delete-dialog-text"
+  (close)="deleteDialogClosed()"
+>
+  @if (pendingDelete(); as book) {
+    <div class="dialog-body">
+      <span class="dialog-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </span>
+      <div>
+        <h2 id="delete-dialog-title">Delete "{{ book.title }}"?</h2>
+        <p id="delete-dialog-text">The book is removed for good. This can't be undone.</p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" autofocus (click)="deleteDialog.close()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-danger" (click)="deleteConfirmed(book)">
+        Delete book
+      </button>
+    </div>
+  }
+</dialog>
+
+<div class="toasts" aria-live="polite">
+  @for (toast of toasts(); track toast.id) {
+    <p class="toast">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      {{ toast.message }}
+    </p>
+  }
+</div>

@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  scroll-margin-top: 1rem;
+}
+
+form {
+  padding: 1.5rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &.editing {
+    border-color: var(--color-accent);
+    box-shadow:
+      0 0 0 3px var(--color-primary-soft),
+      var(--shadow);
+  }
+}
+
+.form-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: var(--color-accent);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+.form-subtitle {
+  margin: 0.125rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+// Two columns, as in the spec's sketch: Title and Author, then ISBN and Price.
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.125rem 1.25rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.hint-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.over {
+    color: var(--color-danger);
+  }
+}
+
+.form-message {
+  margin-top: 1.25rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 40rem) {
+  form {
+    padding: 1.25rem;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+}
