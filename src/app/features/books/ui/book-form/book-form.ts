@@ -1,4 +1,16 @@
-import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { isbn, normalizeIsbn } from '../../../../shared/validators/isbn';
@@ -15,6 +27,9 @@ export interface FormServerError {
 }
 
 type BookField = keyof BookRequest;
+
+/** The fields in the order they appear on screen. */
+const FIELD_ORDER: readonly BookField[] = ['title', 'author', 'isbn', 'price', 'description'];
 
 /** Each field's messages, in the order of spec §4.3. A field shows its first failing rule. */
 const FIELD_MESSAGES: Record<BookField, readonly (readonly [errorKey: string, message: string])[]> =
@@ -45,7 +60,7 @@ const FIELD_MESSAGES: Record<BookField, readonly (readonly [errorKey: string, me
  * shows the `serverError` it's given. Add mode when `book` is `null`, edit mode otherwise.
  */
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [DecimalPipe, ReactiveFormsModule],
   selector: 'app-book-form',
   styleUrl: './book-form.scss',
   templateUrl: './book-form.html',
@@ -60,6 +75,11 @@ export class BookForm {
 
   readonly save = output<BookRequest>();
   readonly cancelEdit = output<void>();
+
+  protected readonly descriptionMaxLength = BOOK_LIMITS.descriptionMaxLength;
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     title: ['', [notBlank, Validators.maxLength(BOOK_LIMITS.titleMaxLength)]],
@@ -93,6 +113,20 @@ export class BookForm {
       const book = this.book();
       untracked(() => this.fill(book));
     });
+    // When a save comes back with field errors, take the user to the first of those fields.
+    effect(() => {
+      const fieldErrors = this.serverError()?.fieldErrors ?? {};
+      const field = FIELD_ORDER.find((name) => fieldErrors[name]);
+      if (field) {
+        this.focusFieldAfterRender(field);
+      }
+    });
+  }
+
+  /** Brings the form into view and puts the cursor in the Title field. */
+  focus(): void {
+    this.host.nativeElement.scrollIntoView({ block: 'start' });
+    this.fieldElement('title')?.focus({ preventScroll: true });
   }
 
   /** Clears every field and message. */
@@ -116,6 +150,10 @@ export class BookForm {
     const value = this.form.getRawValue();
     if (this.form.invalid || value.price === null) {
       this.form.markAllAsTouched();
+      const firstInvalid = FIELD_ORDER.find((name) => this.form.controls[name].invalid);
+      if (firstInvalid) {
+        this.focusFieldAfterRender(firstInvalid);
+      }
       return;
     }
     // The same normalisation as the server (spec §4.1).
@@ -130,6 +168,22 @@ export class BookForm {
 
   protected cancel(): void {
     this.cancelEdit.emit();
+  }
+
+  /** Esc leaves edit mode; in add mode it does nothing. */
+  protected cancelIfEditing(): void {
+    if (this.book()) {
+      this.cancel();
+    }
+  }
+
+  /** Focuses a field once its message is on screen, so screen readers announce both. */
+  private focusFieldAfterRender(field: BookField): void {
+    afterNextRender(() => this.fieldElement(field)?.focus(), { injector: this.injector });
+  }
+
+  private fieldElement(field: BookField): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(`#book-${field}`);
   }
 
   private fill(book: Book | null): void {

@@ -37,7 +37,7 @@ npm run serve:ssr:book-management-system-frontend-agentic-development   # built 
 
 - Node must match Angular 22.3's engines: `^22.22.3 || ^24.15.0 || >=26`.
 - No linter is configured. Format with Prettier (`.prettierrc`: single quotes, width 100), for example `npx prettier --write src`.
-- Unit tests run in jsdom. No end-to-end framework is set up.
+- Unit tests run in jsdom. No end-to-end framework is set up. jsdom has no `HTMLDialogElement.showModal()`/`close()` and no `scrollIntoView()`; specs that reach them stub them, as `books-page.spec.ts` does.
 - Generated components get no type suffix: `npx ng g c features/books/ui/book-list` creates `book-list.ts` with class `BookList`. Services and stores need `--type` to get theirs:
   - `npx ng g s features/books/data-access/book-api --type=service` creates `book-api.service.ts` with class `BookApiService`.
   - `npx ng g s features/books/data-access/books --type=store` creates `books.store.ts` with class `BooksStore`.
@@ -62,8 +62,8 @@ Import rules (the full table is in architecture.md §4.2):
 
 - **UI components stay dumb.** They import only their feature's `model` and `shared`: no services, no store, no `HttpClient`. Data arrives through `input()`, and user actions leave through `output()`.
 - **Only the store talks to the API.** `BooksStore` is the only caller of `BookApiService`, and no component subscribes to HTTP.
-- **Store actions are async and private.** They use `firstValueFrom` and write private signals. `save()` resolves to whether it succeeded; when it does, `BooksPage` calls `BookForm.reset()`.
-- **The store is feature-scoped and has no DOM access.** `BooksStore` is provided in the feature route (`books.routes.ts`), not in root, and never touches the DOM. The delete confirmation dialog belongs to `BooksPage`.
+- **Store actions are async and private.** They use `firstValueFrom` and write private signals. `save()` and `delete()` resolve to whether they succeeded; on success `BooksPage` resets the form or shows a toast.
+- **The store is feature-scoped and has no DOM access.** `BooksStore` is provided in the feature route (`books.routes.ts`), not in root, and never touches the DOM. The delete confirmation `<dialog>`, the toasts and focus moves belong to `BooksPage`, which calls the UI components' public methods (`reset()`, `focus()`, `focusEdit()`) through `viewChild`.
 - **No cross-imports.** Features never import from each other, and `core` and `shared` never import feature code.
 
 Data flows one way:
@@ -85,5 +85,6 @@ Validation and errors:
 - **SSR is on, but every route renders in the browser.** SSR uses `outputMode: server`, with Express in `src/server.ts`. Every route must use `RenderMode.Client` in `app.routes.server.ts`; the scaffold's `Prerender` would call the API during `ng build`.
 - **Routes.** `''` and `**` redirect to `books`, and `books` lazy-loads `features/books/books.routes.ts`.
 - **The API base URL lives in one place.** `http://localhost:8080/api` appears only in `src/environments/`; create those files with `ng generate environments`.
+- **Styles.** `src/styles.scss` holds the design tokens (CSS custom properties, with a dark palette under `prefers-color-scheme: dark`) and the shared classes: `.card`, `.field`, `.btn`, `.alert`, `.badge`, `.spinner`, `.dialog` and `.toast`. Component styles hold only their layout and use the tokens instead of colours (architecture.md §4.11).
 - **Style budget.** Each component's styles must stay under 4 kB, set in `angular.json`; over 8 kB fails a production build.
 - **Selector prefix.** Component selectors start with `app-`.

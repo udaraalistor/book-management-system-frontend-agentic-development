@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, output } from '@angular/core';
 
 import { Book } from '../../model/book';
 
@@ -21,9 +21,16 @@ export class BookList {
   readonly edit = output<Book>();
   readonly delete = output<Book>();
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   protected readonly rows = computed(() =>
     this.books().map((book) => ({ book, preview: previewOf(book.description) })),
   );
+
+  /** Moves focus to a book's Edit button, for example when the user stops editing it. */
+  focusEdit(id: number): void {
+    this.host.nativeElement.querySelector<HTMLElement>(`tr[data-id="${id}"] .edit`)?.focus();
+  }
 
   protected onEdit(book: Book): void {
     this.edit.emit(book);

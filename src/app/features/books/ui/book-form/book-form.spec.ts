@@ -222,13 +222,75 @@ describe('BookForm', () => {
     );
   });
 
-  it('disables the submit button while saving', async () => {
+  it('disables the submit button and shows "Saving…" while saving', async () => {
     await enterValidBook();
     await setInput('saving', true);
 
-    expect(button('Add book')?.disabled).toBe(true);
-    await click('Add book');
+    const submit = query<HTMLButtonElement>('button[type="submit"]');
+    expect(submit.disabled).toBe(true);
+    expect(submit.textContent?.trim()).toBe('Saving…');
+    submit.click();
+    await fixture.whenStable();
     expect(saved).toEqual([]);
+
+    await setInput('saving', false);
+    expect(submit.textContent?.trim()).toBe('Add book');
+  });
+
+  it('counts the description characters against the 1,000 limit', async () => {
+    expect(query('#book-description-count').textContent?.trim()).toBe('0 / 1,000');
+
+    await enter('description', 'Arrakis');
+    expect(query('#book-description-count').textContent?.trim()).toBe('7 / 1,000');
+    expect(query('#book-description-count').classList).not.toContain('over');
+
+    await enter('description', 'x'.repeat(1001));
+    expect(query('#book-description-count').textContent?.trim()).toBe('1,001 / 1,000');
+    expect(query('#book-description-count').classList).toContain('over');
+  });
+
+  it('cancels an edit on Esc, and ignores Esc in add mode', async () => {
+    const pressEscape = async () => {
+      field('title').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+    };
+
+    await pressEscape();
+    expect(cancelCount).toBe(0);
+
+    await setInput('book', dune);
+    await pressEscape();
+    expect(cancelCount).toBe(1);
+  });
+
+  it('moves focus to the first invalid field on an invalid submit', async () => {
+    await click('Add book');
+    expect(document.activeElement).toBe(field('title'));
+
+    await enter('title', 'Dune');
+    await click('Add book');
+    expect(document.activeElement).toBe(field('author'));
+  });
+
+  it('moves focus to the first field the server rejected', async () => {
+    await enterValidBook();
+
+    await setInput('serverError', {
+      message: 'A book with ISBN 9780441172719 already exists',
+      fieldErrors: { isbn: 'A book with this ISBN already exists.' },
+    });
+
+    expect(document.activeElement).toBe(field('isbn'));
+  });
+
+  it('focus() scrolls the form into view and puts the cursor in Title', () => {
+    const scrollIntoView = vi.fn();
+    element.scrollIntoView = scrollIntoView;
+
+    fixture.componentInstance.focus();
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(document.activeElement).toBe(field('title'));
   });
 
   it('reset() clears the fields and their messages', async () => {

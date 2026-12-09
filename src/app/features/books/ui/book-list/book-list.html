@@ -1,43 +1,104 @@
 @if (rows().length === 0) {
-  <p class="empty">No books yet. Add one with the form above.</p>
+  <div class="empty">
+    <span class="empty-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+    </span>
+    <p><strong>No books yet.</strong> Add one with the form above.</p>
+  </div>
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Title</th>
-        <th scope="col">Author</th>
-        <th scope="col">ISBN</th>
-        <th scope="col" class="price">Price</th>
-        <th scope="col" class="actions">Actions</th>
+  <!--
+    The explicit roles keep the table semantics on small screens, where CSS turns each row into
+    a card and some browsers then stop treating the elements as a table.
+  -->
+  <table role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Title</th>
+        <th role="columnheader" scope="col">Author</th>
+        <th role="columnheader" scope="col">ISBN</th>
+        <th role="columnheader" scope="col" class="price">Price</th>
+        <th role="columnheader" scope="col" class="actions">
+          <span class="visually-hidden">Actions</span>
+        </th>
       </tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       @for (row of rows(); track row.book.id) {
         @let editing = row.book.id === editingId();
-        <tr [class.editing]="editing" [attr.aria-current]="editing ? 'true' : null">
-          <td>
-            <span class="title">{{ row.book.title }}</span>
+        <tr
+          role="row"
+          [attr.data-id]="row.book.id"
+          [class.editing]="editing"
+          [attr.aria-current]="editing ? 'true' : null"
+        >
+          <td role="cell" class="book">
+            <div class="title-line">
+              <span class="title">{{ row.book.title }}</span>
+              @if (editing) {
+                <span class="badge">Editing</span>
+              }
+            </div>
             @if (row.preview) {
               <span class="description">{{ row.preview }}</span>
             }
           </td>
-          <td class="author">{{ row.book.author }}</td>
-          <td class="isbn">{{ row.book.isbn }}</td>
-          <td class="price">{{ row.book.price | number: '1.2-2' }}</td>
-          <td class="actions">
+          <td role="cell" class="author" data-label="Author">{{ row.book.author }}</td>
+          <td role="cell" class="isbn" data-label="ISBN">{{ row.book.isbn }}</td>
+          <td role="cell" class="price" data-label="Price">
+            {{ row.book.price | number: '1.2-2' }}
+          </td>
+          <td role="cell" class="actions">
             <button
               type="button"
+              class="btn btn-sm btn-ghost edit"
               [attr.aria-label]="'Edit ' + row.book.title"
               (click)="onEdit(row.book)"
             >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+                />
+                <path d="m15 5 4 4" />
+              </svg>
               Edit
             </button>
             <button
               type="button"
-              class="danger"
+              class="btn btn-sm btn-ghost-danger"
               [attr.aria-label]="'Delete ' + row.book.title"
               (click)="onDelete(row.book)"
             >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
               Delete
             </button>
           </td>

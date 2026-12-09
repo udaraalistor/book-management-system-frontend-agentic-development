@@ -1,72 +1,210 @@
 :host {
   display: block;
-  overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-surface);
 }
 
 th,
 td {
-  padding: 0.625rem 0.75rem;
-  border-bottom: 1px solid var(--color-border);
+  padding: 0.875rem 1rem;
   text-align: left;
-  vertical-align: top;
+}
+
+// Lines up each row's values with the first line of its title.
+td {
+  vertical-align: baseline;
 }
 
 th {
+  padding-block: 0.625rem;
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-tr.editing td {
-  background: var(--color-highlight);
+th:first-child,
+td:first-child {
+  padding-left: 1.5rem;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 1.5rem;
+}
+
+tbody tr {
+  transition: background-color 0.15s;
+
+  & + tr {
+    border-top: 1px solid var(--color-border);
+  }
+
+  &:hover {
+    background: var(--color-surface-muted);
+  }
+
+  &.editing {
+    background: var(--color-primary-soft);
+  }
+}
+
+// The accent bar sits on the first cell: not every browser draws a shadow on a table row.
+tr.editing td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
 
 .title {
-  display: block;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .description {
   display: block;
+  max-width: 34rem;
+  margin-top: 0.25rem;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.isbn {
+  color: var(--color-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
 }
 
 .author,
-.isbn {
+.isbn,
+.price {
   white-space: nowrap;
-}
-
-.isbn {
-  font-variant-numeric: tabular-nums;
 }
 
 .price {
   text-align: right;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.actions {
-  white-space: nowrap;
-  text-align: right;
+td.price {
+  font-weight: 600;
+}
 
-  button + button {
-    margin-left: 0.5rem;
-  }
+td.actions {
+  padding-block: 0.5rem;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .empty {
-  margin: 0;
-  padding: 1.5rem;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
   color: var(--color-muted);
   text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    display: block;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-accent);
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+// Small screens: each row becomes a card with labelled values.
+@media (max-width: 40rem) {
+  table,
+  tbody,
+  td {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody tr {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+
+    &.editing {
+      box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+  }
+
+  tr.editing td:first-child {
+    box-shadow: none;
+  }
+
+  td,
+  td:first-child,
+  td:last-child,
+  td.actions {
+    padding: 0;
+  }
+
+  td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+
+    &::before {
+      content: attr(data-label);
+      content: attr(data-label) / '';
+      color: var(--color-muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+
+  .author {
+    white-space: normal;
+  }
+
+  td.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
 }

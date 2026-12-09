@@ -99,6 +99,26 @@ describe('BookList', () => {
     expect(rows()[0].classList).not.toContain('editing');
     expect(rows()[1].classList).toContain('editing');
     expect(rows()[1].getAttribute('aria-current')).toBe('true');
+    expect(rows()[0].querySelector('.badge')).toBeNull();
+    expect(rows()[1].querySelector('.badge')?.textContent?.trim()).toBe('Editing');
+    expect(rows()[1].querySelector('.title')?.textContent).toBe('Dune');
+  });
+
+  it('labels the values of each row, for the stacked layout on small screens', async () => {
+    await show([cleanCode]);
+
+    const labels = Array.from(rows()[0].querySelectorAll('td[data-label]')).map((cell) =>
+      cell.getAttribute('data-label'),
+    );
+    expect(labels).toEqual(['Author', 'ISBN', 'Price']);
+  });
+
+  it('focusEdit() moves focus to the Edit button of that book', async () => {
+    await show([cleanCode, dune]);
+
+    fixture.componentInstance.focusEdit(2);
+
+    expect(document.activeElement).toBe(button('Edit Dune'));
   });
 
   it('emits edit and delete with the clicked book', async () => {

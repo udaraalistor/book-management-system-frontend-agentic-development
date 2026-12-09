@@ -57,10 +57,12 @@ describe('BooksStore', () => {
 
       const done = store.load();
       expect(store.loading()).toBe(true);
+      expect(store.loaded()).toBe(false);
       response.next([cleanCode]);
       await done;
 
       expect(store.loading()).toBe(false);
+      expect(store.loaded()).toBe(true);
       expect(store.books()).toEqual([cleanCode]);
       expect(store.loadError()).toBeNull();
     });
@@ -70,10 +72,12 @@ describe('BooksStore', () => {
       await store.load();
       expect(store.loadError()).toBe(UNREACHABLE_MESSAGE);
       expect(store.loading()).toBe(false);
+      expect(store.loaded()).toBe(false);
 
       api.getAll.mockReturnValue(of([cleanCode]));
       await store.load();
       expect(store.loadError()).toBeNull();
+      expect(store.loaded()).toBe(true);
       expect(store.books()).toEqual([cleanCode]);
     });
 
@@ -180,10 +184,10 @@ describe('BooksStore', () => {
   });
 
   describe('delete', () => {
-    it('deletes the book and reloads the list', async () => {
+    it('deletes the book, reloads the list and resolves true', async () => {
       api.getAll.mockReturnValue(of([dune]));
 
-      await store.delete(cleanCode);
+      expect(await store.delete(cleanCode)).toBe(true);
 
       expect(api.delete).toHaveBeenCalledWith(1);
       expect(store.books()).toEqual([dune]);
@@ -206,22 +210,22 @@ describe('BooksStore', () => {
       expect(store.editing()).toBe(dune);
     });
 
-    it('after a 404, reports that the book is gone, leaves edit mode and reloads', async () => {
+    it('after a 404, reports that the book is gone, leaves edit mode, reloads and resolves false', async () => {
       store.startEdit(cleanCode);
       api.delete.mockReturnValue(failWith(404, { detail: 'Book with id 1 not found' }));
       api.getAll.mockReturnValue(of([dune]));
 
-      await store.delete(cleanCode);
+      expect(await store.delete(cleanCode)).toBe(false);
 
       expect(store.deleteError()).toBe(BOOK_GONE_MESSAGE);
       expect(store.editing()).toBeNull();
       expect(store.books()).toEqual([dune]);
     });
 
-    it('after any other failure, reports it and keeps the list as it was', async () => {
+    it('after any other failure, reports it, keeps the list as it was and resolves false', async () => {
       api.delete.mockReturnValue(failWith(500, { detail: 'Unexpected error' }));
 
-      await store.delete(cleanCode);
+      expect(await store.delete(cleanCode)).toBe(false);
 
       expect(store.deleteError()).toBe(GENERIC_ERROR_MESSAGE);
       expect(api.getAll).not.toHaveBeenCalled();

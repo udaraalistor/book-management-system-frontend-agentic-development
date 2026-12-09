@@ -19,6 +19,7 @@ export class BooksStore {
 
   private readonly _books = signal<readonly Book[]>([]);
   private readonly _loading = signal(false);
+  private readonly _loaded = signal(false);
   private readonly _loadError = signal<string | null>(null);
   private readonly _deleteError = signal<string | null>(null);
   private readonly _editing = signal<Book | null>(null);
@@ -30,6 +31,8 @@ export class BooksStore {
 
   readonly books = this._books.asReadonly();
   readonly loading = this._loading.asReadonly();
+  /** True once a load has succeeded, so the page can tell "no books yet" from "not loaded yet". */
+  readonly loaded = this._loaded.asReadonly();
   readonly loadError = this._loadError.asReadonly();
   readonly deleteError = this._deleteError.asReadonly();
   readonly editing = this._editing.asReadonly();
@@ -45,6 +48,7 @@ export class BooksStore {
       const books = await firstValueFrom(this.api.getAll());
       if (thisLoad === this.loadCount) {
         this._books.set(books);
+        this._loaded.set(true);
       }
     } catch (error) {
       if (thisLoad === this.loadCount) {
@@ -91,24 +95,28 @@ export class BooksStore {
   }
 
   /**
-   * Deletes the book, reloads the list, and leaves edit mode if that book was in the form. A 404
-   * means the book is already gone, so after reporting it the store carries on the same way.
+   * Deletes the book, reloads the list, leaves edit mode if that book was in the form, and
+   * resolves `true`. On failure it sets `deleteError` and resolves `false`. A 404 means the book
+   * is already gone, so after reporting it the store reloads and leaves edit mode all the same.
    */
-  async delete(book: Book): Promise<void> {
+  async delete(book: Book): Promise<boolean> {
     this.clearActionErrors();
+    let deleted = true;
     try {
       await firstValueFrom(this.api.delete(book.id));
     } catch (error) {
       const bookError = toBookError(error);
       this._deleteError.set(bookError.message);
       if (bookError.status !== 404) {
-        return;
+        return false;
       }
+      deleted = false;
     }
     if (this._editing()?.id === book.id) {
       this._editing.set(null);
     }
     await this.load();
+    return deleted;
   }
 
   private clearActionErrors(): void {
