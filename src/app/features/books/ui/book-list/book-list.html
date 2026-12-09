@@ -1,0 +1,48 @@
+@if (rows().length === 0) {
+  <p class="empty">No books yet. Add one with the form above.</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Title</th>
+        <th scope="col">Author</th>
+        <th scope="col">ISBN</th>
+        <th scope="col" class="price">Price</th>
+        <th scope="col" class="actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.book.id) {
+        @let editing = row.book.id === editingId();
+        <tr [class.editing]="editing" [attr.aria-current]="editing ? 'true' : null">
+          <td>
+            <span class="title">{{ row.book.title }}</span>
+            @if (row.preview) {
+              <span class="description">{{ row.preview }}</span>
+            }
+          </td>
+          <td>{{ row.book.author }}</td>
+          <td class="isbn">{{ row.book.isbn }}</td>
+          <td class="price">{{ row.book.price | number: '1.2-2' }}</td>
+          <td class="actions">
+            <button
+              type="button"
+              [attr.aria-label]="'Edit ' + row.book.title"
+              (click)="onEdit(row.book)"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="danger"
+              [attr.aria-label]="'Delete ' + row.book.title"
+              (click)="onDelete(row.book)"
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

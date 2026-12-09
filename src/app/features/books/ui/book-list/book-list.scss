@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+tr.editing td {
+  background: var(--color-highlight);
+}
+
+.title {
+  display: block;
+  font-weight: 600;
+}
+
+.description {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.isbn {
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+
+  button + button {
+    margin-left: 0.5rem;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  text-align: center;
+}
