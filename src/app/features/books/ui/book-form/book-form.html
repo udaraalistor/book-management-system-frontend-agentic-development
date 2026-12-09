@@ -1,0 +1,97 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ book() ? 'Edit book' : 'Add book' }}</h2>
+
+  <div class="fields">
+    @let titleMessage = messageFor('title');
+    <div class="field">
+      <label for="book-title">Title</label>
+      <input
+        id="book-title"
+        type="text"
+        formControlName="title"
+        [attr.aria-invalid]="titleMessage ? 'true' : null"
+        [attr.aria-describedby]="titleMessage ? 'book-title-message' : null"
+      />
+      @if (titleMessage) {
+        <p id="book-title-message" class="error-message">{{ titleMessage }}</p>
+      }
+    </div>
+
+    @let authorMessage = messageFor('author');
+    <div class="field">
+      <label for="book-author">Author</label>
+      <input
+        id="book-author"
+        type="text"
+        formControlName="author"
+        [attr.aria-invalid]="authorMessage ? 'true' : null"
+        [attr.aria-describedby]="authorMessage ? 'book-author-message' : null"
+      />
+      @if (authorMessage) {
+        <p id="book-author-message" class="error-message">{{ authorMessage }}</p>
+      }
+    </div>
+
+    @let isbnMessage = messageFor('isbn');
+    <div class="field">
+      <label for="book-isbn">ISBN</label>
+      <input
+        id="book-isbn"
+        type="text"
+        formControlName="isbn"
+        autocomplete="off"
+        [attr.aria-invalid]="isbnMessage ? 'true' : null"
+        [attr.aria-describedby]="isbnMessage ? 'book-isbn-message' : null"
+      />
+      @if (isbnMessage) {
+        <p id="book-isbn-message" class="error-message">{{ isbnMessage }}</p>
+      }
+    </div>
+
+    @let priceMessage = messageFor('price');
+    <div class="field">
+      <label for="book-price">Price</label>
+      <input
+        id="book-price"
+        type="number"
+        formControlName="price"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+        [attr.aria-invalid]="priceMessage ? 'true' : null"
+        [attr.aria-describedby]="priceMessage ? 'book-price-message' : null"
+      />
+      @if (priceMessage) {
+        <p id="book-price-message" class="error-message">{{ priceMessage }}</p>
+      }
+    </div>
+
+    @let descriptionMessage = messageFor('description');
+    <div class="field wide">
+      <label for="book-description">Description (optional)</label>
+      <textarea
+        id="book-description"
+        rows="3"
+        formControlName="description"
+        [attr.aria-invalid]="descriptionMessage ? 'true' : null"
+        [attr.aria-describedby]="descriptionMessage ? 'book-description-message' : null"
+      ></textarea>
+      @if (descriptionMessage) {
+        <p id="book-description-message" class="error-message">{{ descriptionMessage }}</p>
+      }
+    </div>
+  </div>
+
+  @if (formMessage(); as message) {
+    <p class="error-message form-message" role="alert">{{ message }}</p>
+  }
+
+  <div class="buttons">
+    @if (book()) {
+      <button type="button" (click)="cancel()">Cancel</button>
+    }
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ book() ? 'Save changes' : 'Add book' }}
+    </button>
+  </div>
+</form>
