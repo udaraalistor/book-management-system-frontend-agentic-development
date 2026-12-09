@@ -1,59 +1,48 @@
-# BookManagementSystemFrontendAgenticDevelopment
+# Book Management System Frontend Agentic Development For LOLC
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The Angular frontend of the Book Manager: list, add, edit and delete books (`title`, `description`, `author`, `isbn`, `price`). Angular 22, zoneless, with server-side rendering set up and every page rendered in the browser.
 
-## Development server
+It calls the Spring Boot API in the `book_manager_ai` repo.
 
-To start a local development server, run:
+## Prerequisites
 
-```bash
-ng serve
-```
+- Node.js `^22.22.3`, `^24.15.0` or `>=26`, and npm.
+- The backend running on http://localhost:8080. See that repo's README; it needs MySQL.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run it
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open http://localhost:4200. It redirects to `/books`.
+
+The API address, `http://localhost:8080/api`, is set in `src/environments/`. There are no environment variables. The backend allows this origin (and :4000) through CORS.
+
+## Test it
 
 ```bash
-ng generate --help
+npm test
 ```
 
-## Building
+Unit tests run with Vitest in jsdom and don't need the backend.
 
-To build the project run:
+## Build it
 
 ```bash
-ng build
+npm run build
+npm run serve:ssr:book-management-system-frontend-agentic-development
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The build doesn't call the API, so it works with the backend stopped. The second command serves the built app on http://localhost:4000.
 
-## Running unit tests
+## Code layout
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/core/`: the API base URL token and `toApiError`, which turns failed calls into one error shape.
+- `src/app/shared/validators/`: `notBlank`, `isbn` and `maxDecimalPlaces`.
+- `src/app/features/books/`: the books feature, lazy-loaded at `/books`:
+  - `model/`: the `Book` types, limits and validation messages.
+  - `data-access/`: `BookApiService` (HTTP calls) and `BooksStore` (signal-based state).
+  - `pages/books-page/`: the routed page.
+  - `ui/`: `BookForm` and `BookList`.
