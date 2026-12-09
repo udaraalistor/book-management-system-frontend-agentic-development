@@ -20,7 +20,7 @@ The design in `../docs/` is the source of truth. Check the code for how much of 
 
 ## Git workflow
 
-- Build the project on the `feature/create-crud` branch, which exists in both repos.
+- Start new work from `development`: commit to it, or to a `feature/<name>` branch made from it. `feature/create-crud`, which built the first version, is already merged into `main` and `development`.
 - Commit after every completed feature, with its tests passing: one commit per feature, not one large commit at the end.
 
 ## Commands
